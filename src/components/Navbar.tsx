@@ -101,7 +101,7 @@ export function Navbar() {
                   // Dropdown item
                   <button
                     className={`flex items-center px-4 py-2 rounded-md text-sm font-medium transition-colors hover-elevate ${
-                      item.dropdown.some(subItem => isActive(subItem.path)) 
+                      item.dropdown?.some(subItem => isActive(subItem.path)) 
                         ? "text-primary border-b-2 border-primary" 
                         : "text-foreground"
                     }`}
