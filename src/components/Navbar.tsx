@@ -3,6 +3,29 @@ import { Link, useLocation } from "wouter";
 import { Menu, X, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
+// Define proper TypeScript interfaces
+interface NavItemWithDropdown {
+  label: string;
+  dropdown: Array<{ path: string; label: string }>;
+}
+
+interface NavItemWithPath {
+  label: string;
+  path: string;
+}
+
+type NavItem = NavItemWithDropdown | NavItemWithPath;
+
+// Helper function to check if item has dropdown
+const hasDropdown = (item: NavItem): item is NavItemWithDropdown => {
+  return 'dropdown' in item && Array.isArray((item as NavItemWithDropdown).dropdown);
+};
+
+// Helper function to check if item has path
+const hasPath = (item: NavItem): item is NavItemWithPath => {
+  return 'path' in item && typeof (item as NavItemWithPath).path === 'string';
+};
+
 export function Navbar() {
   const [location] = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -10,8 +33,8 @@ export function Navbar() {
 
   const isActive = (path: string) => location === path;
 
-  // Dropdown menu data
-  const navItems = [
+  // Dropdown menu data with proper typing
+  const navItems: NavItem[] = [
     {
       label: "About Us",
       dropdown: [
@@ -66,7 +89,7 @@ export function Navbar() {
     },
     {
       label: "Join Us",
-      path: "/join-us", // Regular link, no dropdown
+      path: "/join-us",
     },
   ];
 
@@ -77,6 +100,11 @@ export function Navbar() {
   const closeAllMenus = () => {
     setMobileMenuOpen(false);
     setActiveDropdown(null);
+  };
+
+  // Helper function to check if any dropdown item is active
+  const isDropdownActive = (item: NavItemWithDropdown) => {
+    return item.dropdown.some(subItem => isActive(subItem.path));
   };
 
   return (
@@ -97,11 +125,11 @@ export function Navbar() {
           <div className="hidden md:flex items-center space-x-1">
             {navItems.map((item) => (
               <div key={item.label} className="relative group">
-                {'dropdown' in item ? (
+                {hasDropdown(item) ? (
                   // Dropdown item
                   <button
                     className={`flex items-center px-4 py-2 rounded-md text-sm font-medium transition-colors hover-elevate ${
-                      item.dropdown?.some(subItem => isActive(subItem.path)) 
+                      isDropdownActive(item) 
                         ? "text-primary border-b-2 border-primary" 
                         : "text-foreground"
                     }`}
@@ -112,7 +140,7 @@ export function Navbar() {
                       activeDropdown === item.label ? 'rotate-180' : ''
                     }`} />
                   </button>
-                ) : (
+                ) : hasPath(item) ? (
                   // Regular link item
                   <Link 
                     href={item.path}
@@ -125,10 +153,10 @@ export function Navbar() {
                   >
                     {item.label}
                   </Link>
-                )}
+                ) : null}
 
                 {/* Desktop Dropdown Menu */}
-                {'dropdown' in item && (
+                {hasDropdown(item) && (
                   <div className={`absolute top-full left-0 mt-1 w-64 bg-background border rounded-md shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 ${
                     activeDropdown === item.label ? 'opacity-100 visible' : ''
                   }`}>
@@ -171,12 +199,12 @@ export function Navbar() {
           <div className="md:hidden py-4 space-y-2 border-t" data-testid="mobile-menu">
             {navItems.map((item) => (
               <div key={item.label}>
-                {'dropdown' in item ? (
+                {hasDropdown(item) ? (
                   // Mobile dropdown item
                   <div>
                     <button
                       className={`flex items-center justify-between w-full px-4 py-3 rounded-md text-sm font-medium transition-colors hover-elevate ${
-                        item.dropdown.some(subItem => isActive(subItem.path))
+                        isDropdownActive(item)
                           ? "bg-primary/10 text-primary"
                           : "text-foreground"
                       }`}
@@ -208,7 +236,7 @@ export function Navbar() {
                       </div>
                     )}
                   </div>
-                ) : (
+                ) : hasPath(item) ? (
                   // Mobile regular link
                   <Link 
                     href={item.path}
@@ -221,7 +249,7 @@ export function Navbar() {
                   >
                     {item.label}
                   </Link>
-                )}
+                ) : null}
               </div>
             ))}
           </div>
