@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "target": "ES2017",
+    "module": "ESNext",
+    "moduleResolution": "Node",
+    "jsx": "react-jsx",
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "strict": true,
+    "skipLibCheck": true,
+
+    "rootDir": "src",        // source files
+    "outDir": "dist",        // compiled js files
+
+    "baseUrl": ".",          
+    "paths": {
+      "@/*": ["src/*"]       // for '@/...' imports
+    }
+  },
+  "include": ["src"]
+}
